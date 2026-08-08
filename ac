@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcana - Hybrid DM Portal</title>
+    <style>
+        /* ==================== CSS STYLES (ธีมคัมภีร์เวทมนตร์โบราณ) ==================== */
+        * { box-sizing: border-box; }
+        body {
+            background-color: #2b1d0c;
+            color: #d7c4a3;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #1a0f05;
+            border-bottom: 3px solid #8c6d3f;
+            text-align: center;
+            padding: 20px 10px;
+        }
+        header h1 {
+            margin: 0;
+            color: #e6c280;
+            font-size: 32px;
+            letter-spacing: 2px;
+        }
+        header p { margin: 5px 0 0 0; color: #a68a56; font-size: 14px; }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: #241407;
+            border-bottom: 1px solid #4a3519;
+            flex-wrap: wrap;
+        }
+        nav button {
+            background: none;
+            border: none;
+            color: #a68a56;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        nav button:hover, nav button.active {
+            color: #ebd29b;
+            background-color: #3b230d;
+            border-bottom: 3px solid #e6c280;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #382413;
+            border: 2px solid #6e4d27;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Card & Box Styles */
+        .card {
+            background-color: #29190b;
+            border: 1px solid #573c1d;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .card h3 { margin-top: 0; color: #e6c280; }
+
+        /* Form Controls */
+        label { display: block; margin-top: 10px; font-weight: bold; color: #cbb287; }
+        input[type="text"], input[type="number"], input[type="password"], select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            background-color: #170d05;
+            border: 1px solid #6e4d27;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .checkbox-group input { width: auto; }
+
+        .btn {
+            background: linear-gradient(180deg, #8c6d3f 0%, #573c1d 100%);
+            color: #fff;
+            border: 1px solid #b3925d;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            width: 100%;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+        .btn:hover { background: linear-gradient(180deg, #a6834c 0%, #6e4d27 100%); }
+
+        /* Tables for Editable Stats */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #573c1d;
+            padding: 10px;
+            text-align: left;
+        }
+        th { background-color: #1a0f05; color: #e6c280; }
+        td input { margin: 0; padding: 5px; }
+
+        /* Output Result Box */
+        .result-box {
+            background-color: #120a03;
+            border: 2px solid #8c6d3f;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .result-box h2 { margin: 0; color: #4CAF50; font-size: 28px; }
+        .log-text { color: #f39c12; font-size: 14px; margin-top: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ARCANA - GAME MASTER PORTAL</h1>
+        <p>ระบบควบคุมมอนสเตอร์และคำนวณสมการความเสียหาย f(x) = max(0, G(x) - E)</p>
+    </header>
+
+    <nav>
+        <button class="active" onclick="switchTab('tab-home', this)">หน้าหลัก (Lore)</button>
+        <button onclick="switchTab('tab-rules', this)">กฎคณิตศาสตร์</button>
+        <button onclick="switchTab('tab-calc', this)">DM Calculator</button>
+        <button onclick="switchTab('tab-edit', this)">⚙️ แก้ไขสเตตัสมอนสเตอร์</button>
+    </nav>
+
+    <div class="container">
+
+        <div id="tab-home" class="tab-content active">
+            <div class="card">
+                <h3>📜 ปฐมบทแห่ง ARCANA</h3>
+                <p>โลกเอลเดรียถูกลงทัณฑ์ มนุษย์ต้องใช้ "ตรรกะ" และ "สมการฟังก์ชัน" ในการหักล้างพลังคำสาปของมอนสเตอร์ที่กระจัดกระจายอยู่ในดินแดนล่มสลาย</p>
+                <p><b>คำแนะนำสำหรับ DM:</b> สแกน QR Code เพื่อเข้ามายังหน้านี้ ใช้เมนู <i>DM Calculator</i> ในการตรวจคำตอบการโจมตีของผู้เล่นอย่างรวดเร็ว</p>
+            </div>
+        </div>
+
+        <div id="tab-rules" class="tab-content">
+            <div class="card">
+                <h3>📐 สมการคำนวณความเสียหายหลัก</h3>
+                <p><b>f(x) = max(0, G(x) - E)</b></p>
+                <ul>
+                    <li><b>x</b> = แต้มลูกเต๋า D20 ที่ผู้เล่นทอยได้</li>
+                    <li><b>G(x)</b> = สมการพลังโจมตีสุทธิของผู้เล่น (การ์ดตัวละคร + การ์ดอาร์ติแฟกต์)</li>
+                    <li><b>E</b> = ค่าเกราะ/ป้องกัน (Endurance/Armor) ของมอนสเตอร์</li>
+                    <li><b>f(x)</b> = ดาเมจที่ทำได้จริง (หากคำนวณติดลบ จะถูกปัดเป็น 0)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="tab-calc" class="tab-content">
+            <div class="card">
+                <h3>⚔️ เครื่องคิดเลขคำนวณการต่อสู้ (DM Engine)</h3>
+                
+                <label>1. เลือกรวมมอนสเตอร์ที่ปะทะ:</label>
+                <select id="calc-monster-select" onchange="updateMonsterInputs()">
+                    </select>
+
+                <div id="skill-description-box" style="margin-top: 10px; color: #e6c280; font-size: 13px; italic;">
+                    </div>
+
+                <label>2. แต้มลูกเต๋าที่ผู้เล่นทอยได้ (x):</label>
+                <input type="number" id="input-x" placeholder="ใส่แต้มหน้าเต๋า (1 - 20)">
+
+                <label>3. ค่าพลังโจมตีรวมของผู้เล่น G(x):</label>
+                <input type="number" id="input-gx" placeholder="ใส่ค่า G(x) ที่ผู้เล่นคำนวณได้">
+
+                <div id="extra-inputs">
+                    <label>4. จำนวนเทิร์นที่สู้กันอยู่ (สำหรับมอนสเตอร์บางตัว):</label>
+                    <input type="number" id="input-turn" value="1" min="1">
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="check-fire-artifact">
+                        <label for="check-fire-artifact">ผู้เล่นใช้งานการ์ดอาร์ติแฟกต์สายเพลิง/การ์ดพิเศษ</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="check-linear-only">
+                        <label for="check-linear-only">ผู้เล่นใช้แค่สมการเชิงเส้น (Linear Function) โจมตี</label>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="executeBattleCalculation()">คำนวณความเสียหาย f(x)</button>
+
+                <div id="calc-result" class="result-box" style="display:none;">
+                    <small style="color: #a68a56;">ความเสียหายสุทธิ f(x)</small>
+                    <h2 id="final-damage-val">0</h2>
+                    <div id="log-text" class="log-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-edit" class="tab-content">
+            <div class="card">
+                <h3>⚙️ ปรับแต่งสเตตัสมอนสเตอร์สด (Dynamic Balance)</h3>
+                <p>DM สามารถแก้ไขค่า HP หรือค่าเกราะ (E) ของมอนสเตอร์ตรงนี้ได้ทันที ระบบจะอัปเดตไปใช้ในเครื่องคิดเลขโดยอัตโนมัติ!</p>
+                
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ชื่อมอนสเตอร์</th>
+                                <th style="width: 100px;">HP สูงสุด</th>
+                                <th style="width: 100px;">เกราะ (E)</th>
+                                <th>เงื่อนไขสกิลคณิตศาสตร์</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monster-table-body">
+                            </tbody>
+                    </table>
+                </div>
+                <button class="btn" onclick="saveMonsterStats()">💾 บันทึกการเปลี่ยนแปลง</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ฐานข้อมูลมอนสเตอร์ทั้ง 10 ตัว (สามารถแก้ไขผ่านหน้าเว็บได้)
+        let monsters = [
+            { id: 1, name: "Scavenger Imp", hp: 35, e: 2, skill: "ถ้าทอยเต๋าได้เลขคี่ E จะเพิ่มเป็น 6" },
+            { id: 2, name: "Fractured Skeleton", hp: 50, e: 4, skill: "ถ้า G(x) เป็นเลขคู่ ดาเมจโบนัส +5" },
+            { id: 3, name: "Ignis Wisp", hp: 40, e: 5, skill: "ถ้า G(x) < 10 จะสวนกลับทำดาเมจใส่ผู้เล่น 5 HP" },
+            { id: 4, name: "Shadow Direwolf", hp: 80, e: 7, skill: "ถ้าเทิร์นเกิน 3 จะเพิ่ม Max HP เทิร์นละ +20" },
+            { id: 5, name: "Cursed Treant", hp: 120, e: 10, skill: "ฟื้นฟู 10 HP ทุกเทิร์น เว้นแต่โดนอาร์ติแฟกต์เพลิง" },
+            { id: 6, name: "Abyssal Siren", hp: 90, e: 8, skill: "ติดสับสน: บังคับใช้ค่าเต๋าที่น้อยกว่า" },
+            { id: 7, name: "Iron-Clad Golem", hp: 150, e: 15, skill: "กันสมการเชิงเส้น (Linear Immune): ต้องใช้ Quadratic/Artifact" },
+            { id: 8, name: "Fallen Paladin", hp: 200, e: 12, skill: "ดาเมจถูกหาร 2 เว้นแต่ทอยได้ Critical (19-20) ไม่คิด E" },
+            { id: 9, name: "Harpy of Echoes", hp: 180, e: 10, skill: "ค่า E = 10 + แต้มลูกเต๋า x" },
+            { id: 10, name: "Void Herrscher", hp: 350, e: 18, skill: "ถ้า G(x) < 20 ทำดาเมจไม่ได้เลย (f(x) = 0)" }
+        ];
+
+        // สลับหน้าแท็บ
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // โหลดข้อมูลมอนสเตอร์เข้า Dropdown และ Table เมื่อเปิดเว็บ
+        function initData() {
+            let select = document.getElementById('calc-monster-select');
+            let tbody = document.getElementById('monster-table-body');
+            select.innerHTML = '';
+            tbody.innerHTML = '';
+
+            monsters.forEach((m, idx) => {
+                // โหลดเข้า Dropdown
+                let option = document.createElement('option');
+                option.value = m.id;
+                option.text = `${m.id}. ${m.name} (HP:${m.hp} | E:${m.e})`;
+                select.appendChild(option);
+
+                // โหลดเข้า ตารางแก้ไข
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><b>${m.name}</b></td>
+                    <td><input type="number" id="edit-hp-${m.id}" value="${m.hp}"></td>
+                    <td><input type="number" id="edit-e-${m.id}" value="${m.e}"></td>
+                    <td><small>${m.skill}</small></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateMonsterInputs();
+        }
+
+        // อัปเดตข้อมูลคำอธิบายเมื่อเลือกมอนสเตอร์
+        function updateMonsterInputs() {
+            let selectedId = parseInt(document.getElementById('calc-monster-select').value);
+            let monster = monsters.find(m => m.id === selectedId);
+            document.getElementById('skill-description-box').innerText = `✨ สกิลพิเศษ: ${monster.skill}`;
+        }
+
+        // บันทึกสเตตัสมอนสเตอร์ที่ถูกแก้ไขสด
+        function saveMonsterStats() {
+            monsters.forEach(m => {
+                let newHp = parseInt(document.getElementById(`edit-hp-${m.id}`).value);
+                let newE = parseInt(document.getElementById(`edit-e-${m.id}`).value);
+                if (!isNaN(newHp)) m.hp = newHp;
+                if (!isNaN(newE)) m.e = newE;
+            });
+            alert('บันทึกสเตตัสมอนสเตอร์เรียบร้อยแล้ว!');
+            initData(); // โหลดข้อมูลใหม่เข้าเครื่องคิดเลข
+        }
+
+        // ฟังก์ชันคำนวณการต่อสู้หลัก (Battle Logic Engine)
+        function executeBattleCalculation() {
+            let selectedId = parseInt(document.getElementById('calc-monster-select').value);
+            let x = parseInt(document.getElementById('input-x').value);
+            let gx = parseInt(document.getElementById('input-gx').value);
+            let turn = parseInt(document.getElementById('input-turn').value) || 1;
+            let isFire = document.getElementById('check-fire-artifact').checked;
+            let isLinear = document.getElementById('check-linear-only').checked;
+
+            if (isNaN(x) || isNaN(gx)) {
+                alert('โปรดกรอกแต้มเต๋า (x) และค่า G(x) ให้ถูกต้อง!');
+                return;
+            }
+
+            let monster = monsters.find(m => m.id === selectedId);
+            let effectiveE = monster.e;
+            let finalDamage = 0;
+            let logs = [];
+
+            // ตรรกะเงื่อนไขทางคณิตศาสตร์แยกตามมอนสเตอร์ 10 ตัว
+            switch (monster.id) {
+                case 1: // Scavenger Imp
+                    if (x % 2 !== 0) {
+                        effectiveE = 6;
+                        logs.push("⚠️ สกิลทำงาน: ทอยเต๋าได้เลขคี่ ค่าป้องกัน E เพิ่มขึ้นเป็น 6!");
+                    }
+                    finalDamage = Math.max(0, gx - effectiveE);
+                    break;
+
+                case 2: // Fractured Skeleton
+                    finalDamage = Math.max(0, gx - effectiveE);
+                    if (gx % 2 === 0) {
+                        finalDamage += 5;
+                        logs.push("💥 สกิลทำงาน: พลังโจมตี G(x) เป็นเลขคู่ โจมตีจุดอ่อนกระดูกแตก ทำดาเมจ +5!");
+                    }
+                    break;
+
+                case 3: // Ignis Wisp
+                    finalDamage = Math.max(0, gx - effectiveE);
+                    if (gx < 10) {
+                        logs.push("🔥 สกิลทำงาน: พลังโจมตีต่ำกว่า 10! วิญญาณเพลิงสวนกลับทำดาเมจใส่ผู้เล่น 5 HP!");
+                    }
+                    break;
+
+                case 4: // Shadow Direwolf
+                    if (turn > 3) {
+                        let bonusHp = (turn - 3) * 20;
+                        logs.push(`🐺 สกิลทำงาน: การต่อสู้ยืดเยื้อ (เทิร์นที่ ${turn}) หมาป่าเพิ่ม Max HP อีก +${bonusHp}`);
+                    }
+                    finalDamage = Math.max(0, gx - effectiveE);
+                    break;
+
+                case 5: // Cursed Treant
+                    finalDamage = Math.max(0, gx - effectiveE);
+                    if (!isFire) {
+                        logs.push("🌿 สกิลทำงาน: ผู้เล่นไม่ได้ใช้การ์ดเพลิง! มอนสเตอร์ฟื้นฟู 10 HP หลังจบเทิร์น");
+                    } else {
+                        logs.push("🔥 ผู้เล่นใช้การ์ดเพลิง! หยุดยั้งการฟื้นฟูของต้นไม้ต้องสาปสำเร็จ");
+                    }
+                    break;
+
+                case 6: // Abyssal Siren
+                    logs.push("🌀 สกิลทำงาน: ไซเรนทำให้ติดสับสน (โปรดแน่ใจว่าใช้แต้มเต๋า x ที่น้อยกว่าในการคำนวณ)");
+                    finalDamage = Math.max(0, gx - effectiveE);
+                    break;
+
+                case 7: // Iron-Clad Golem
+                    if (isLinear) {
+                        finalDamage = 0;
+                        logs.push("🛡️ สกิลทำงาน: โกเลมกันสมการเชิงเส้น! ดาเมจกลายเป็น 0 (ต้องใช้สมการกำลังสองหรืออาร์ติแฟกต์)");
+                    } else {
+                        finalDamage = Math.max(0, gx - effectiveE);
+                    }
+                    break;
+
+                case 8: // Fallen Paladin
+                    if (x >= 19) {
+                        finalDamage = gx; // Critical Hit มองข้าม E
+                        logs.push("⚔️ CRITICAL HIT! (ทอยได้ 19-20) โจมตีทะลุเกราะ E เต็มจำนวน!");
+                    } else {
+                        finalDamage = Math.floor(Math.max(0, gx - effectiveE) / 2);
+                        logs.push("🛡️ สกิลทำงาน: ศรัทธาบิดเบี้ยว ลดดาเมจที่ได้รับลงครึ่งหนึ่ง (หาร 2)");
+                    }
+                    break;
+
+                case 9: // Harpy of Echoes
+                    effectiveE = 10 + x;
+                    logs.push(`🦅 สกิลทำงาน: ค่าเกราะเปลี่ยนตามเสียงสะท้อน E = 10 + ${x} = ${effectiveE}`);
+                    finalDamage = Math.max(0, gx - effectiveE);
+                    break;
+
+                case 10: // Void Herrscher
+                    if (gx < 20) {
+                        finalDamage = 0;
+                        logs.push("🌌 สกิลทำงาน: โดเมนความว่างเปล่า! ค่าโจมตี G(x) ต่ำกว่า 20 ไม่สามารถสร้างบาดแผลได้ (f(x) = 0)");
+                    } else {
+                        finalDamage = Math.max(0, gx - effectiveE);
+                    }
+                    break;
+            }
+
+            // แสดงผลลัพธ์
+            document.getElementById('calc-result').style.display = 'block';
+            document.getElementById('final-damage-val').innerText = finalDamage + " หน่วย";
+            document.getElementById('log-text').innerHTML = logs.length > 0 ? logs.join('<br>') : "การโจมตีปกติ ไม่มีเงื่อนไขพิเศษ";
+        }
+
+        // เริ่มการทำงานระบบเมื่อเปิดหน้าเว็บ
+        window.onload = initData;
+    </script>
+</body>
+</html>
